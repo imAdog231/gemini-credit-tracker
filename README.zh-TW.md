@@ -8,6 +8,7 @@
   <img src="https://img.shields.io/badge/License-MIT-blue?style=flat-square" alt="License: MIT" />
   <img src="https://img.shields.io/badge/Platforms-OpenCode%20%7C%20Claude%20Code%20%7C%20Codex%20%7C%20Antigravity-2ea44f?style=flat-square" alt="Platforms" />
   <img src="https://img.shields.io/badge/i18n-EN%20%7C%20%E7%B9%81%E4%B8%AD%20%7C%20%E7%AE%80%E4%B8%AD-8957e5?style=flat-square" alt="Languages" />
+  <a href="https://www.virustotal.com/gui/file/620cb00669d2daad10ce474678cdbdcc3466ef92df6bf8322712fc9f494b45af"><img src="https://img.shields.io/badge/VirusTotal%20v1.1.2-0%2F62%20Clean-2ea44f?style=flat-square" alt="VirusTotal v1.1.2: 0/62 Clean" /></a>
 </p>
 
 <p>
@@ -94,6 +95,14 @@ gemini-credit models          # 依模型與平台查看用量明細
 gemini-credit config set resetDay 15
 gemini-credit config set displayCurrency TWD:NT$:33
 ```
+
+---
+
+## 安全與驗證
+
+- **依賴套件稽核**：`npm audit --omit=dev` — `0 vulnerabilities`
+- **防毒掃描（`v1.1.2`）**：`gemini-credit-tracker-1.1.2.tgz` 檢出率 `0/62`（Clean）— [查看 VirusTotal 公開掃描報告](https://www.virustotal.com/gui/file/620cb00669d2daad10ce474678cdbdcc3466ef92df6bf8322712fc9f494b45af)
+- **發布包 SHA-256（`v1.1.2`）**：`620cb00669d2daad10ce474678cdbdcc3466ef92df6bf8322712fc9f494b45af`（可對照 [v1.1.2 Release](https://github.com/imAdog231/gemini-credit-tracker/releases/tag/v1.1.2) 的 `gemini-credit-tracker-1.1.2.tgz.sha256` 校驗）
 
 ---
 

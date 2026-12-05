@@ -8,6 +8,7 @@
   <img src="https://img.shields.io/badge/License-MIT-blue?style=flat-square" alt="License: MIT" />
   <img src="https://img.shields.io/badge/Platforms-OpenCode%20%7C%20Claude%20Code%20%7C%20Codex%20%7C%20Antigravity-2ea44f?style=flat-square" alt="Platforms" />
   <img src="https://img.shields.io/badge/i18n-EN%20%7C%20%E7%B9%81%E4%B8%AD%20%7C%20%E7%AE%80%E4%B8%AD-8957e5?style=flat-square" alt="Languages" />
+  <a href="https://www.virustotal.com/gui/file/620cb00669d2daad10ce474678cdbdcc3466ef92df6bf8322712fc9f494b45af"><img src="https://img.shields.io/badge/VirusTotal%20v1.1.2-0%2F62%20Clean-2ea44f?style=flat-square" alt="VirusTotal v1.1.2: 0/62 Clean" /></a>
 </p>
 
 <p>
@@ -94,6 +95,14 @@ gemini-credit models          # Breakdown by model and platform
 gemini-credit config set resetDay 15
 gemini-credit config set displayCurrency TWD:NT$:33
 ```
+
+---
+
+## Security & Verification
+
+- **Dependency Audit**: `npm audit --omit=dev` — `0 vulnerabilities`
+- **Antivirus Scan (`v1.1.2`)**: `0/62` detections (Clean) on `gemini-credit-tracker-1.1.2.tgz` — [View Public VirusTotal Report](https://www.virustotal.com/gui/file/620cb00669d2daad10ce474678cdbdcc3466ef92df6bf8322712fc9f494b45af)
+- **Package SHA-256 (`v1.1.2`)**: `620cb00669d2daad10ce474678cdbdcc3466ef92df6bf8322712fc9f494b45af` (verify against `gemini-credit-tracker-1.1.2.tgz.sha256` on the [v1.1.2 Release](https://github.com/imAdog231/gemini-credit-tracker/releases/tag/v1.1.2))
 
 ---
 
