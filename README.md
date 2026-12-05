@@ -1,46 +1,64 @@
-[English](./README.md) | [繁體中文](./README.zh-TW.md) | [简体中文](./README.zh-CN.md)
+<div align="center">
 
-# Google AI API Credit & Quota Monitor (`gemini-credit-tracker`)
+<h1>Gemini Credit Tracker</h1>
 
-A lightweight, agent-native **$10/month Google Gemini API credit & custom billing cycle monitor** across **OpenCode**, **Claude Code**, and **Codex CLI**.
+<p><strong>Google Gemini API $10/month credit &amp; custom billing cycle monitor for OpenCode, Claude Code &amp; Codex CLI</strong></p>
 
-<p align="center">
-  <img src="./assets/preview-en.svg" alt="Gemini Credit Tracker Preview" width="760" />
+<p>
+  <img src="https://img.shields.io/badge/License-MIT-blue?style=flat-square" alt="License: MIT" />
+  <img src="https://img.shields.io/badge/Platforms-OpenCode%20%7C%20Claude%20Code%20%7C%20Codex-2ea44f?style=flat-square" alt="Platforms" />
+  <img src="https://img.shields.io/badge/i18n-EN%20%7C%20%E7%B9%81%E4%B8%AD%20%7C%20%E7%AE%80%E4%B8%AD-8957e5?style=flat-square" alt="Languages" />
 </p>
+
+<p>
+  <strong>English</strong> · <a href="./README.zh-TW.md">繁體中文</a> · <a href="./README.zh-CN.md">简体中文</a>
+</p>
+
+<br />
+
+<img src="./assets/preview-en.svg" alt="Gemini Credit Tracker Preview" width="780" />
+
+</div>
 
 ---
 
-## Install with Your AI Agent (1-Line Prompt)
+## Install with Your AI Agent
 
-No `install.sh` or `install.ps1` needed—just copy & paste this prompt to your AI coding agent (OpenCode, Claude Code, or Codex CLI):
+No `install.sh` or `install.ps1` needed. Copy and paste this 2-line prompt to your AI coding agent:
 
 ```text
-Please follow AGENT_INSTALL.md to install and configure https://github.com/RyanBNB/gemini-credit-tracker for my current environment.
+Follow AGENT_INSTALL.md to install and configure
+https://github.com/imAdog231/gemini-credit-tracker for my environment.
 ```
 
 ---
 
 ## Key Features
 
-- **Gemini-Only Filtering by Default**: Tracks only `provider: "google"` or models containing `gemini` so your OpenAI (ChatGPT plan), Anthropic, or free models never eat into your Gemini credit budget. (Switchable to `"all"` in config.)
-- **Custom Monthly Reset Day (`1`–`31`)**: Google AI Pro's $10/month Gemini API credit resets on **the monthly anniversary of your first claim date**—not the 1st of the month. `gemini-credit init` defaults `resetDay` to today's date and automatically clamps day `29`–`31` on shorter months (e.g., Feb 28/29, Apr 30).
-- **Trilingual Auto-Detection (`en` / `zh-TW` / `zh-CN`)**: Automatically detects OS/terminal locale (`locale: "auto"`), or can be overridden manually.
-- **USD + Optional Local Currency**: Defaults to USD (`$10.00`), with optional `displayCurrency` conversion (e.g., `TWD`, `CNY`, `JPY`).
-- **Unified CLI (`gemini-credit` / `gct`)**: Check remaining cycle days, progress bar, per-model/per-platform breakdown, and update settings from any terminal.
+| Feature | Description |
+| --- | --- |
+| 🎯 **Gemini-Only Filtering** | Tracks `google` / `gemini` usage by default so OpenAI or Claude plans never consume your Gemini budget. |
+| 📅 **Custom Reset Day (`1`–`31`)** | Defaults `resetDay` to your install date and automatically clamps days `29`–`31` on shorter months (e.g., Feb 28/29). |
+| 🌐 **Trilingual Auto-Detect** | Auto-detects OS/terminal locale (`en`, `zh-TW`, `zh-CN`) or accepts manual override. |
+| 💱 **Optional Local Currency** | Displays USD (`$10.00`) by default, with optional `displayCurrency` conversion (e.g., `TWD`, `CNY`, `JPY`). |
+| 🧩 **Multi-Platform Adapters** | Shares one unified ledger and config across OpenCode, Claude Code, and Codex CLI. |
+| ⚡ **Unified CLI (`gct`)** | Check remaining days, progress bar, and per-model/per-platform stats via `gemini-credit` or `gct`. |
 
 ---
 
 ## Supported Platforms
 
-| Platform | Integration Method | Real-time / Sync |
-| --- | --- | --- |
-| **OpenCode (V2)** | Native plugin (`dist/adapters/opencode.js`, `./tui`, `./gui-experimental`) | Real-time event tracking + TUI Toast + Desktop bottom bar |
-| **Claude Code** | `Stop` hook + `statusLine` command (`gemini-credit hook claude-stop`) | Parses `~/.claude/projects/**/*.jsonl` |
-| **Codex CLI** | `notify` hook (`gemini-credit hook codex-notify`) | Parses `~/.codex/sessions/**/*.jsonl` |
+| Platform | Integration | How It Tracks | Status |
+| --- | --- | --- | --- |
+| **OpenCode (V2)** | Native plugin (`opencode`, `tui`, `gui-experimental`) | Real-time events + TUI Toast + Desktop bottom bar | ✅ Ready |
+| **Claude Code** | `Stop` hook + `statusLine` command | Parses `~/.claude/projects/**/*.jsonl` | ✅ Ready |
+| **Codex CLI** | `notify` hook (`codex-notify`) | Parses `~/.codex/sessions/**/*.jsonl` | ✅ Ready |
 
 ---
 
-## Configuration Example (`~/.config/gemini-credit-tracker/config.json`)
+## Configuration
+
+Config file location: `~/.config/gemini-credit-tracker/config.json`
 
 ```json
 {
@@ -48,21 +66,20 @@ Please follow AGENT_INSTALL.md to install and configure https://github.com/RyanB
   "monthlyBudgetUsd": 10.0,
   "warnAt": 0.8,
   "resetDay": 6,
-  "resetHour": 0,
-  "displayCurrency": {
-    "code": "TWD",
-    "symbol": "NT$",
-    "rate": 33
-  },
-  "filter": {
-    "mode": "gemini",
-    "providers": ["google"],
-    "modelPattern": "gemini"
-  }
+  "displayCurrency": { "code": "TWD", "symbol": "NT$", "rate": 33 },
+  "filter": { "mode": "gemini", "providers": ["google"], "modelPattern": "gemini" }
 }
 ```
 
-> **Tip**: Update your billing reset day anytime with `gemini-credit config set resetDay 15`, or disable local currency with `gemini-credit config set displayCurrency none`.
+| Field | Default | Description |
+| --- | --- | --- |
+| `resetDay` | Today (`1`–`31`) | Monthly billing reset day; clamps to month-end on short months. |
+| `monthlyBudgetUsd` | `10.0` | Monthly credit limit in USD. |
+| `displayCurrency` | *(omitted)* | Optional local currency display (e.g., `TWD:NT$:33`). |
+| `locale` | `"auto"` | UI language: `"auto"`, `"en"`, `"zh-TW"`, or `"zh-CN"`. |
+
+> [!TIP]
+> Google AI Pro's $10/month Gemini API credit resets on the **monthly anniversary of your first claim date**—not on the 1st of the month. Update it anytime with `gemini-credit config set resetDay <day>`.
 
 ---
 
@@ -70,9 +87,8 @@ Please follow AGENT_INSTALL.md to install and configure https://github.com/RyanB
 
 ```bash
 gemini-credit                 # Show current billing cycle status
-gemini-credit init            # Initialize config.json (sets resetDay to today)
+gemini-credit init            # Initialize config (sets resetDay to today)
 gemini-credit models          # Breakdown by model and platform
-gemini-credit config show     # Print current configuration
 gemini-credit config set resetDay 15
 gemini-credit config set displayCurrency TWD:NT$:33
 ```
@@ -81,5 +97,5 @@ gemini-credit config set displayCurrency TWD:NT$:33
 
 ## License & Acknowledgments
 
-- **MIT License** — see [LICENSE](./LICENSE).
-- Adapted from [tongsh6/opencode-token-tracker](https://github.com/tongsh6/opencode-token-tracker) with multi-platform adapters, custom billing cycle reset logic, trilingual i18n, and Gemini-only credit filtering.
+- Licensed under the **MIT License** — see [LICENSE](./LICENSE).
+- Adapted from [tongsh6/opencode-token-tracker](https://github.com/tongsh6/opencode-token-tracker), re-architected with multi-platform adapters, custom billing cycle resets, trilingual i18n, and Gemini-only credit filtering.

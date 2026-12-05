@@ -41,12 +41,12 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/RyanBNB/gemini-credit-tracker.git"
+    "url": "git+https://github.com/imAdog231/gemini-credit-tracker.git"
   },
   "bugs": {
-    "url": "https://github.com/RyanBNB/gemini-credit-tracker/issues"
+    "url": "https://github.com/imAdog231/gemini-credit-tracker/issues"
   },
-  "homepage": "https://github.com/RyanBNB/gemini-credit-tracker#readme",
+  "homepage": "https://github.com/imAdog231/gemini-credit-tracker#readme",
   "dependencies": {
     "@opencode/plugin": "2.0.25"
   },

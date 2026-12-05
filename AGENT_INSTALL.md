@@ -16,7 +16,7 @@ This document is designed for AI coding agents (OpenCode, Claude Code, Codex CLI
 Choose a persistent local directory (for example `~/.config/gemini-credit-tracker/app` on macOS/Linux or `%USERPROFILE%\.config\gemini-credit-tracker\app` on Windows):
 
 ```bash
-git clone https://github.com/RyanBNB/gemini-credit-tracker.git <install-dir>
+git clone https://github.com/imAdog231/gemini-credit-tracker.git <install-dir>
 cd <install-dir>
 npm install
 npm run build
