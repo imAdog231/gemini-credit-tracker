@@ -1,6 +1,6 @@
 {
   "name": "gemini-credit-tracker",
-  "version": "1.1.1",
+  "version": "1.1.2",
   "description": "Google Gemini API credit ($10/mo) & custom billing cycle monitor for OpenCode, Claude Code, and Codex CLI.",
   "type": "module",
   "main": "dist/adapters/opencode.js",
@@ -48,10 +48,8 @@
     "url": "https://github.com/imAdog231/gemini-credit-tracker/issues"
   },
   "homepage": "https://github.com/imAdog231/gemini-credit-tracker#readme",
-  "dependencies": {
-    "@opencode/plugin": "2.0.25"
-  },
   "devDependencies": {
+    "@opencode/plugin": "2.0.25",
     "@types/node": "^20.0.0",
     "typescript": "^5.5.0"
   },

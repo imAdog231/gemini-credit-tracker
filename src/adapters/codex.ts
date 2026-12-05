@@ -1,7 +1,7 @@
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs"
 import { homedir } from "node:os"
 import { basename, join } from "node:path"
-import { appendUsage, getConfigPath, getUsageLogPath, readUsageEntries, usageKey, loadConfig } from "../core/index.js"
+import { appendUsage, getConfigPath, getUsageLogPath, readUsageEntries, usageKey, loadConfig, type UsageEntry } from "../core/index.js"
 
 interface CodexRawLine {
   timestamp?: string
@@ -41,7 +41,7 @@ export function ingestCodexSessionFile(
   filePath: string,
   logPath: string = getUsageLogPath(),
   configPath: string = getConfigPath(),
-  seen = new Set(readUsageEntries(0, logPath).map(usageKey)),
+  seen = new Map(readUsageEntries(0, logPath).map(entry => [usageKey(entry), entry])),
 ): number {
   if (!existsSync(filePath)) return 0
   const cfg = loadConfig(configPath)
@@ -60,17 +60,18 @@ export function ingestCodexSessionFile(
       const rec = JSON.parse(trimmed) as CodexRawLine
       if (rec.type === "session_meta" && rec.payload?.id) {
         sessionId = rec.payload.id
-        currentProvider = rec.payload.model_provider ?? currentProvider
+        currentProvider = rec.payload.model_provider?.trim() || currentProvider
       }
       if (rec.type === "turn_context" && rec.payload?.model) {
         currentModel = rec.payload.model
-        currentProvider = rec.payload.model_provider ?? rec.payload.provider ?? currentProvider
+        currentProvider = rec.payload.model_provider?.trim() || rec.payload.provider?.trim() || currentProvider
       }
       const usage = rec.payload?.info?.last_token_usage
       if (!usage) continue
       const messageId = `${sessionId}:${lineIndex}`
       const key = usageKey({ source: "codex", sessionId, messageId })
-      if (seen.has(key)) continue
+      const existing = seen.get(key)
+      if (existing && (existing.provider !== "unknown" || currentProvider === "unknown")) continue
 
       const entry = appendUsage(
         {
@@ -83,13 +84,13 @@ export function ingestCodexSessionFile(
           output: usage.output_tokens ?? 0,
           reasoning: usage.reasoning_output_tokens ?? 0,
           cacheRead: usage.cached_input_tokens ?? 0,
-          timestamp: rec.timestamp ? Date.parse(rec.timestamp) || Date.now() : Date.now(),
+          timestamp: (rec.timestamp ? Date.parse(rec.timestamp) : NaN) || existing?._ts || Date.now(),
         },
         logPath,
         cfg,
       )
       if (entry) {
-        seen.add(key)
+        seen.set(key, entry)
         count++
       }
     } catch {
@@ -105,7 +106,7 @@ export function syncCodexSessions(
   configPath: string = getConfigPath(),
 ): number {
   let total = 0
-  const seen = new Set(readUsageEntries(0, logPath).map(usageKey))
+  const seen = new Map<string, UsageEntry>(readUsageEntries(0, logPath).map(entry => [usageKey(entry), entry]))
   for (const file of collectSessionFiles(sessionsDir)) {
     total += ingestCodexSessionFile(file, logPath, configPath, seen)
   }

@@ -84,7 +84,7 @@ export function readUsageEntries(
   if (!existsSync(logPath)) return []
   const content = readFileSync(logPath, "utf-8")
   const entries: UsageEntry[] = []
-  const seenIds = new Set<string>()
+  const entryIndexes = new Map<string, number>()
 
   for (const line of content.split("\n")) {
     const trimmed = line.trim()
@@ -93,18 +93,28 @@ export function readUsageEntries(
       const parsed = JSON.parse(trimmed) as UsageEntry
       if (parsed.type !== "usage" || typeof parsed._ts !== "number") continue
       if (parsed._ts < sinceMs || typeof parsed.model !== "string" || typeof parsed.provider !== "string") continue
+      const inferredProvider = !parsed.costSource &&
+        (parsed.source === "codex" || (parsed.source === "claude-code" && parsed.provider === "google"))
       if (isFreeModel(parsed.model)) {
         parsed.cost = 0
         parsed.costSource = "reported"
       }
-      // Older Claude imports inferred Google from the model name alone.
-      if (parsed.source === "claude-code" && parsed.provider === "google" && !parsed.costSource) {
+      // Old imports could infer a provider without retaining its provenance.
+      if (inferredProvider) {
         parsed.provider = "unknown"
         parsed.costSource = "unverified"
       }
       const dedupKey = usageKey(parsed)
-      if (seenIds.has(dedupKey)) continue
-      seenIds.add(dedupKey)
+      const existingIndex = entryIndexes.get(dedupKey)
+      if (existingIndex !== undefined) {
+        // Explicit Codex reimports supersede old rows without rewriting the append-only log.
+        if (parsed.source === "codex" && entries[existingIndex].provider === "unknown" &&
+            parsed.provider !== "unknown" && parsed.costSource) {
+          entries[existingIndex] = parsed
+        }
+        continue
+      }
+      entryIndexes.set(dedupKey, entries.length)
       entries.push(parsed)
     } catch {
       // Skip malformed lines

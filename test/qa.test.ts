@@ -3,7 +3,7 @@ import { spawnSync } from "node:child_process"
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
-import { fileURLToPath } from "node:url"
+import { fileURLToPath, pathToFileURL } from "node:url"
 import { test, type TestContext } from "node:test"
 import plugin, { desktopStatus } from "../src/adapters/opencode.js"
 import { runAntigravity } from "../src/adapters/antigravity/run.js"
@@ -80,6 +80,44 @@ test("status twice imports Claude and Codex once; notify only imports its thread
   assert.equal(readFileSync(ledger, "utf8"), first)
 })
 
+test("Codex corrects a legacy Google row only when its original session identifies the provider", (t) => {
+  const { env, ledger, command } = sandbox(t)
+  const sessions = join(env.CODEX_HOME, "sessions")
+  mkdirSync(sessions, { recursive: true })
+  const now = new Date()
+  const cfg = createDefaultConfig(now)
+  const id = "legacy-thread"
+  const jsonl = (rows: unknown[]) => rows.map(row => JSON.stringify(row)).join("\n") + "\n"
+  writeFileSync(ledger, jsonl([{
+    type: "usage", source: "codex", sessionId: id, messageId: `${id}:3`,
+    model: "gemini-2.5-pro", provider: "google", input: 1_000_000, output: 0, cost: 1.25, _ts: now.getTime(),
+  }]))
+  const session = join(sessions, `rollout-${id}.jsonl`)
+  const writeSession = (modelProvider?: string) => writeFileSync(session, jsonl([
+    { type: "session_meta", payload: { id, model_provider: modelProvider } },
+    { type: "turn_context", payload: { model: "gemini-2.5-pro" } },
+    { type: "event_msg", timestamp: now.toISOString(), payload: { info: { last_token_usage: { input_tokens: 1_000_000 } } } },
+  ]))
+  writeSession()
+  assert.equal(command("status").status, 0)
+  const [unverified] = readUsageEntries(0, ledger)
+  assert.equal(unverified.provider, "unknown")
+  assert.equal(unverified.costSource, "unverified")
+  assert.equal(computeBudgetStatus(cfg, now, ledger).spentUsd, 0)
+
+  writeSession("openrouter")
+  const result = command("status")
+  assert.equal(result.status, 0, result.stderr)
+  assert.match(result.stdout, /\$0\.00 \/ \$10\.00/)
+  const corrected = readUsageEntries(0, ledger)
+  assert.equal(corrected.length, 1)
+  assert.equal(corrected[0].provider, "openrouter")
+  const first = readFileSync(ledger, "utf8")
+  assert.equal(first.trim().split("\n").length, 2)
+  assert.equal(command("status").status, 0)
+  assert.equal(readFileSync(ledger, "utf8"), first)
+})
+
 test("OpenCode records unique steps sharing one assistant message ID", async (t) => {
   const { root, ledger } = sandbox(t)
   const previous = process.env.GEMINI_CREDIT_TRACKER_DIR
@@ -145,4 +183,40 @@ test("Antigravity retries only confirmed quota errors and only records success",
       assert.equal(recorded[0].outputTokens, 20)
     }
   }
+})
+
+test("Antigravity JSON fallback keeps the Pro failure off stdout", (t) => {
+  const { root, env } = sandbox(t)
+  const keyDir = join(root, ".gemini", "antigravity-cli")
+  mkdirSync(keyDir, { recursive: true })
+  writeFileSync(join(keyDir, ".gemini_api_key"), "synthetic-fixture")
+  const mock = join(root, "mock-agy.mjs")
+  writeFileSync(mock, `
+import childProcess from "node:child_process"
+import { EventEmitter } from "node:events"
+import { syncBuiltinESMExports } from "node:module"
+import { PassThrough } from "node:stream"
+
+childProcess.spawn = (_file, _args, options) => {
+  const child = new EventEmitter()
+  child.stdout = new PassThrough()
+  child.stderr = new PassThrough()
+  queueMicrotask(() => {
+    const api = Boolean(options.env.GEMINI_API_KEY)
+    const result = api ? { status: "SUCCESS", response: "fixture" }
+      : { status: "ERROR", error: "RESOURCE_EXHAUSTED" }
+    child.stdout.end(JSON.stringify(result) + "\\n")
+    child.stderr.end()
+    child.emit("close", api ? 0 : 1, null)
+  })
+  return child
+}
+syncBuiltinESMExports()
+`)
+  const result = spawnSync(process.execPath, [
+    "--import", pathToFileURL(mock).href, cli, "hook", "agy-run", "auto", "-p", "fixture", "--output-format", "json",
+  ], { env: { ...env, HOME: root, USERPROFILE: root }, encoding: "utf8" })
+  assert.equal(result.status, 0, result.stderr)
+  assert.deepEqual(JSON.parse(result.stdout), { status: "SUCCESS", response: "fixture" })
+  assert.match(result.stderr, /RESOURCE_EXHAUSTED/)
 })

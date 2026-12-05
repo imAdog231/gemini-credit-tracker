@@ -1,7 +1,7 @@
-import * as Plugin from "@opencode/plugin/tui/plugin"
+import type * as Plugin from "@opencode/plugin/tui/plugin"
 import { isTrackerToast, TrackerRpc } from "./opencode-rpc.js"
 
-export default Plugin.define({
+const trackerTui: Plugin.Definition = {
   id: "gemini-credit-tracker.tui",
   setup(context) {
     const controller = new AbortController()
@@ -22,4 +22,6 @@ export default Plugin.define({
       unsubscribe()
     }
   },
-})
+}
+
+export default trackerTui

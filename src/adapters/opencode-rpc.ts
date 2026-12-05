@@ -1,4 +1,4 @@
-import { Rpc } from "@opencode/plugin/rpc"
+import type { Rpc } from "@opencode/plugin/rpc"
 
 export interface TrackerToast {
   title: string
@@ -8,7 +8,7 @@ export interface TrackerToast {
   sessionID?: string
 }
 
-export const TrackerRpc = Rpc.define({
+export const TrackerRpc = {
   id: "gemini-credit-tracker",
   methods: {
     status: {
@@ -87,7 +87,7 @@ export const TrackerRpc = Rpc.define({
       },
     },
   },
-})
+} as const satisfies Rpc.Definition
 
 export function isTrackerToast(value: unknown): value is TrackerToast {
   if (!value || typeof value !== "object") return false

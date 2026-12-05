@@ -1,4 +1,4 @@
-import * as Plugin from "@opencode/plugin/promise/plugin"
+import type * as Plugin from "@opencode/plugin/promise/plugin"
 import {
   appendUsage,
   computeBudgetStatus,
@@ -32,7 +32,7 @@ export function desktopStatus(cfg: TrackerConfig, status: BudgetStatus) {
 type ServerEvent = ReturnType<Plugin.Context["event"]["subscribe"]> extends AsyncIterable<infer Event> ? Event : never
 type StepStarted = Extract<ServerEvent, { type: "session.step.started" }>["data"]
 
-export const GeminiCreditPlugin = Plugin.define({
+export const GeminiCreditPlugin: Plugin.Plugin = {
   id: "gemini-credit-tracker",
   async setup(ctx) {
     const controller = new AbortController()
@@ -191,6 +191,6 @@ export const GeminiCreditPlugin = Plugin.define({
       seen.clear()
     })())
   },
-})
+}
 
 export default GeminiCreditPlugin

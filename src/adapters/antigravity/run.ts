@@ -13,13 +13,14 @@ interface Result {
 interface Attempt {
   code: number
   stderr: string
+  stdout?: string
   result?: Result
   responseChars: number
 }
 
 const executable = process.platform === "win32" ? "agy.exe" : "agy"
 
-function run(args: string[], apiKey: string | undefined, capture: boolean, jsonOutput: boolean): Promise<Attempt> {
+function run(args: string[], apiKey: string | undefined, capture: boolean, deferOutput = false): Promise<Attempt> {
   const env = { ...process.env }
   for (const name of Object.keys(env)) {
     if (["GEMINI_API_KEY", "AGY_ADC_AUTH", "GOOGLE_GEMINI_BASE_URL"].includes(name.toUpperCase())) delete env[name]
@@ -43,23 +44,32 @@ function run(args: string[], apiKey: string | undefined, capture: boolean, jsonO
       if (!overflow && stdout.length + chunk.length <= 8_388_608) stdout += chunk
       else {
         overflow = true
-        process.stdout.write(stdout + chunk)
+        if (!deferOutput) process.stdout.write(stdout + chunk)
         stdout = ""
       }
     })
     child.once("error", reject)
     child.once("close", (code, signal) => {
+      if (overflow && deferOutput) {
+        console.error("[gemini-credit] Pro output exceeded the capture limit.")
+        resolve({ code: code || 1, stderr: "", responseChars })
+        return
+      }
       let result: Result | undefined
       try {
         const parsed = JSON.parse(stdout)
         if (parsed && typeof parsed.status === "string") result = parsed
       } catch { /* Older clients may return plain text. */ }
-      if (jsonOutput || !result) process.stdout.write(stdout)
-      else if (result.response) console.log(result.response)
-      else if (result.error && !stderr.includes(result.error)) console.error(result.error)
-      resolve({ code: code || (signal ? 130 : result?.status && result.status !== "SUCCESS" ? 1 : 0), stderr, result, responseChars })
+      resolve({ code: code || (signal ? 130 : result?.status && result.status !== "SUCCESS" ? 1 : 0), stderr, stdout, result, responseChars })
     })
   })
+}
+
+function writeAttemptOutput(attempt: Attempt, jsonOutput: boolean) {
+  if (jsonOutput || !attempt.result) {
+    if (attempt.stdout) process.stdout.write(attempt.stdout)
+  } else if (attempt.result.response) console.log(attempt.result.response)
+  else if (attempt.result.error && !attempt.stderr.includes(attempt.result.error)) console.error(attempt.result.error)
 }
 
 export async function runAntigravity(
@@ -81,14 +91,20 @@ export async function runAntigravity(
   if (format && format !== "json") throw new Error("The API tracking wrapper supports --output-format json or the default text display.")
   const runArgs = format ? args : [...args, "--output-format", "json"]
   if (mode === "auto") {
-    const first = await io.run(runArgs, undefined, true, format === "json")
+    const first = await io.run(runArgs, undefined, true, true)
     if (!first.code || first.code === 130 || (first.result && first.result.status !== "ERROR") ||
-        !isQuotaExceededError(first.result ? first.result.error ?? "" : first.stderr)) return first.code
+        !isQuotaExceededError(first.result ? first.result.error ?? "" : first.stderr)) {
+      writeAttemptOutput(first, format === "json")
+      return first.code
+    }
+    const diagnostic = first.result?.error ?? first.stdout?.trim()
+    if (diagnostic && !first.stderr.includes(diagnostic)) console.error(diagnostic)
   }
   const key = io.readKey()
   if (!key) throw new Error("Place your Gemini API key in ~/.gemini/antigravity-cli/.gemini_api_key.")
   if (mode === "auto") console.error("[gemini-credit] Pro quota reached; retrying once with Gemini API.")
-  const response = await io.run(runArgs, key, true, format === "json")
+  const response = await io.run(runArgs, key, true, false)
+  writeAttemptOutput(response, format === "json")
   if (!response.code) {
     const usage = response.result?.usage
     const count = (value: unknown) => typeof value === "number" && Number.isSafeInteger(value) && value >= 0 ? value : undefined
