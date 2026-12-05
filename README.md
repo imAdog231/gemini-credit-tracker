@@ -2,11 +2,11 @@
 
 <h1>Gemini Credit Tracker</h1>
 
-<p><strong>Google Gemini API $10/month credit &amp; custom billing cycle monitor for OpenCode, Claude Code &amp; Codex CLI</strong></p>
+<p><strong>Google Gemini API $10/month credit &amp; custom billing cycle monitor for OpenCode, Claude Code, Codex &amp; Antigravity</strong></p>
 
 <p>
   <img src="https://img.shields.io/badge/License-MIT-blue?style=flat-square" alt="License: MIT" />
-  <img src="https://img.shields.io/badge/Platforms-OpenCode%20%7C%20Claude%20Code%20%7C%20Codex-2ea44f?style=flat-square" alt="Platforms" />
+  <img src="https://img.shields.io/badge/Platforms-OpenCode%20%7C%20Claude%20Code%20%7C%20Codex%20%7C%20Antigravity-2ea44f?style=flat-square" alt="Platforms" />
   <img src="https://img.shields.io/badge/i18n-EN%20%7C%20%E7%B9%81%E4%B8%AD%20%7C%20%E7%AE%80%E4%B8%AD-8957e5?style=flat-square" alt="Languages" />
 </p>
 
@@ -53,6 +53,8 @@ https://github.com/imAdog231/gemini-credit-tracker for my environment.
 | **OpenCode (V2)** | Native plugin (`opencode`, `tui`, `gui-experimental`) | Real-time events + TUI Toast + Desktop bottom bar | ✅ Ready |
 | **Claude Code** | `Stop` hook + `statusLine` command | Parses `~/.claude/projects/**/*.jsonl` | ✅ Ready |
 | **Codex CLI** | `notify` hook (`codex-notify`) | Parses `~/.codex/sessions/**/*.jsonl` | ✅ Ready |
+| **Antigravity CLI (`agy`)** | `agy-pro` / `agy-api` / `agy-auto` templates | Pro-first + API Key fallback (bills credit only on fallback/API; uses char estimation when tokens unavailable) | ✅ Ready |
+| **Antigravity Desktop** | Shared `gemini-credit` / `gct` CLI | Monitors unified ledger via CLI (no native billing-switch hook in Desktop app) | 🟡 CLI |
 
 ---
 

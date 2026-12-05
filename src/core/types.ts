@@ -1,6 +1,6 @@
 export type SupportedLocale = "en" | "zh-TW" | "zh-CN"
 export type LocaleSetting = "auto" | SupportedLocale
-export type PlatformSource = "opencode" | "claude-code" | "codex" | "manual"
+export type PlatformSource = "opencode" | "claude-code" | "codex" | "antigravity" | "manual"
 
 export interface DisplayCurrency {
   code: string

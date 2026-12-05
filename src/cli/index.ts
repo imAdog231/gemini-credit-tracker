@@ -20,6 +20,7 @@ import {
 } from "../core/index.js"
 import { formatClaudeStatusLine, ingestClaudeTranscript, syncClaudeProjects } from "../adapters/claude-code.js"
 import { syncCodexSessions } from "../adapters/codex.js"
+import { recordAntigravityUsage, type AntigravityMode } from "../adapters/antigravity/index.js"
 
 function cmdInit(): void {
   const now = new Date()
@@ -263,7 +264,32 @@ function cmdHook(args: string[]): void {
     syncCodexSessions()
     return
   }
-  console.error("Unknown hook type. Use: claude-stop | claude-statusline | codex-notify")
+  if (hookType === "agy-record") {
+    const rest = args.slice(1)
+    const getArg = (name: string): string | undefined => {
+      const idx = rest.indexOf(name)
+      return idx !== -1 && idx + 1 < rest.length ? rest[idx + 1] : undefined
+    }
+    const modeRaw = getArg("--mode") ?? "api"
+    const mode: AntigravityMode = modeRaw === "pro" || modeRaw === "auto" ? modeRaw : "api"
+    const fallbackTriggered = rest.includes("--fallback")
+    const model = getArg("--model")
+    const promptChars = Number(getArg("--prompt-chars") ?? "0")
+    const responseChars = Number(getArg("--response-chars") ?? "0")
+    const inputTokens = getArg("--input") ? Number(getArg("--input")) : undefined
+    const outputTokens = getArg("--output") ? Number(getArg("--output")) : undefined
+    recordAntigravityUsage({
+      mode,
+      fallbackTriggered,
+      model,
+      promptChars,
+      responseChars,
+      inputTokens,
+      outputTokens,
+    })
+    return
+  }
+  console.error("Unknown hook type. Use: claude-stop | claude-statusline | codex-notify | agy-record")
   process.exitCode = 1
 }
 

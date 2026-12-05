@@ -4,7 +4,7 @@
   <circle cx="26" cy="22" r="5.5" fill="#FF5F56"/>
   <circle cx="44" cy="22" r="5.5" fill="#FFBD2E"/>
   <circle cx="62" cy="22" r="5.5" fill="#27C93F"/>
-  <text x="410" y="27" text-anchor="middle" fill="#8B949E" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12.5">gemini-credit status — OpenCode · Claude Code · Codex</text>
+  <text x="410" y="27" text-anchor="middle" fill="#8B949E" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12.5">gemini-credit status — OpenCode · Claude Code · Codex · Antigravity</text>
   <line x1="0" y1="42" x2="820" y2="42" stroke="#21262D" stroke-width="1"/>
 
   <text x="32" y="72" fill="#58A6FF" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13.5" font-weight="600">$ gemini-credit status</text>

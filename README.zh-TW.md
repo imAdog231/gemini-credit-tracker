@@ -2,11 +2,11 @@
 
 <h1>Gemini Credit Tracker</h1>
 
-<p><strong>專為 Google AI Pro 每月 $10 USD 贈金與自訂月重置日打造的跨平台額度監測工具</strong></p>
+<p><strong>專為 Google AI Pro 每月 $10 USD 贈金與自訂月重置日打造的跨平台額度監測工具（支援 OpenCode / Claude Code / Codex / Antigravity）</strong></p>
 
 <p>
   <img src="https://img.shields.io/badge/License-MIT-blue?style=flat-square" alt="License: MIT" />
-  <img src="https://img.shields.io/badge/Platforms-OpenCode%20%7C%20Claude%20Code%20%7C%20Codex-2ea44f?style=flat-square" alt="Platforms" />
+  <img src="https://img.shields.io/badge/Platforms-OpenCode%20%7C%20Claude%20Code%20%7C%20Codex%20%7C%20Antigravity-2ea44f?style=flat-square" alt="Platforms" />
   <img src="https://img.shields.io/badge/i18n-EN%20%7C%20%E7%B9%81%E4%B8%AD%20%7C%20%E7%AE%80%E4%B8%AD-8957e5?style=flat-square" alt="Languages" />
 </p>
 
@@ -53,6 +53,8 @@ https://github.com/imAdog231/gemini-credit-tracker
 | **OpenCode (V2)** | 原生插件（`opencode`、`tui`、`gui-experimental`） | 即時事件累計 + TUI Toast + Desktop 底部狀態列 | ✅ 支援 |
 | **Claude Code** | `Stop` Hook + `statusLine` 指令 | 解析本機 `~/.claude/projects/**/*.jsonl` | ✅ 支援 |
 | **Codex CLI** | `notify` Hook（`codex-notify`） | 解析本機 `~/.codex/sessions/**/*.jsonl` | ✅ 支援 |
+| **Antigravity CLI (`agy`)** | `agy-pro` / `agy-api` / `agy-auto` 範本 | Pro 優先＋API Key 自動備援（僅記錄贈金消耗；無法取得精確 Token 時採字元數估算） | ✅ 支援 |
+| **Antigravity Desktop** | 共用 `gemini-credit` / `gct` 指令 | 透過 CLI 查詢統一帳本（桌面版無原生計費切換 Hook） | 🟡 CLI |
 
 ---
 

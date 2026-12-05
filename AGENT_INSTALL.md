@@ -11,6 +11,7 @@ This document is designed for AI coding agents (OpenCode, Claude Code, Codex CLI
      - Note: `gemini-credit-tracker` targets OpenCode V2 (`>= 2.0.25`).
    - **Claude Code**: check if `~/.claude/settings.json` exists or `claude --version` succeeds.
    - **Codex CLI**: check if `~/.codex/config.toml` exists or `codex --version` succeeds.
+   - **Antigravity CLI (`agy`)**: check if `agy --version` succeeds or `~/.gemini/antigravity-cli` exists.
 
 ## Step 2: Clone, Build, and Link CLI
 Choose a persistent local directory (for example `~/.config/gemini-credit-tracker/app` on macOS/Linux or `%USERPROFILE%\.config\gemini-credit-tracker\app` on Windows):
@@ -86,6 +87,20 @@ Edit `~/.codex/config.toml` (append or merge without overwriting existing settin
 ```toml
 notify = ["gemini-credit", "hook", "codex-notify"]
 ```
+
+### D. Antigravity CLI (`agy`)
+Do **not** overwrite existing `$PROFILE` / shell rc files—only append a source line if `agy-pro` / `agy-api` / `agy-auto` are not already defined:
+- **Windows (PowerShell `$PROFILE`)**:
+  ```powershell
+  . "<install-dir>\src\adapters\antigravity\templates\antigravity.ps1"
+  ```
+- **macOS / Linux (`~/.bashrc` or `~/.zshrc`)**:
+  ```bash
+  source "<install-dir>/src/adapters/antigravity/templates/antigravity.sh"
+  ```
+- Remind the user to place their Gemini API Key inside `~/.gemini/antigravity-cli/.gemini_api_key` (Windows: `%USERPROFILE%\.gemini\antigravity-cli\.gemini_api_key`).
+- `agy-pro` uses the AI Pro subscription and is **not** counted against the $10 API credit; `agy-api` and `agy-auto` fallback automatically record credit usage.
+  *(Note: When exact token counts are unavailable from Antigravity CLI, character-based estimation is used.)*
 
 ## Step 5: Verify & Notify User
 1. Run `gemini-credit status` to confirm config parsing and output work cleanly.

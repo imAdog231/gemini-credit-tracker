@@ -97,7 +97,7 @@ Commands:
   init          Initialize config.json with today's day as resetDay
   models        Show usage breakdown by model and platform
   config        View or update config (get / set)
-  hook <type>   Run adapter hook (claude-stop | claude-statusline | codex-notify)
+  hook <type>   Run adapter hook (claude-stop | claude-statusline | codex-notify | agy-record)
   help          Show this help message
 
 Examples:
@@ -142,7 +142,7 @@ Examples:
   init          以今日日期初始化設定檔（resetDay）
   models        顯示依模型與平台分類的用量明細
   config        檢視或修改設定（get / set）
-  hook <類型>   執行平台 Hook（claude-stop | claude-statusline | codex-notify）
+  hook <類型>   執行平台 Hook（claude-stop | claude-statusline | codex-notify | agy-record）
   help          顯示此說明
 
 常用範例：
@@ -187,7 +187,7 @@ Examples:
   init          以今日日期初始化配置文件（resetDay）
   models        显示按模型与平台分类的用量明细
   config        查看或修改配置（get / set）
-  hook <类型>   运行平台 Hook（claude-stop | claude-statusline | codex-notify）
+  hook <类型>   运行平台 Hook（claude-stop | claude-statusline | codex-notify | agy-record）
   help          显示此帮助信息
 
 常用示例：
