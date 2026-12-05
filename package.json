@@ -1,0 +1,69 @@
+{
+  "name": "gemini-credit-tracker",
+  "version": "1.0.0",
+  "description": "Google Gemini API credit ($10/mo) & custom billing cycle monitor for OpenCode, Claude Code, and Codex CLI.",
+  "type": "module",
+  "main": "dist/adapters/opencode.js",
+  "types": "dist/adapters/opencode.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/adapters/opencode.d.ts",
+      "import": "./dist/adapters/opencode.js"
+    },
+    "./tui": {
+      "types": "./dist/adapters/opencode-tui.d.ts",
+      "import": "./dist/adapters/opencode-tui.js"
+    },
+    "./gui-experimental": "./gui-experimental.cjs",
+    "./core": {
+      "types": "./dist/core/index.d.ts",
+      "import": "./dist/core/index.js"
+    }
+  },
+  "bin": {
+    "gemini-credit": "dist/cli/index.js",
+    "gct": "dist/cli/index.js"
+  },
+  "scripts": {
+    "build": "tsc",
+    "test": "tsc && node --test dist/test/*.test.js",
+    "check": "npm run test"
+  },
+  "keywords": [
+    "gemini-api",
+    "opencode",
+    "claude-code",
+    "codex",
+    "token-tracker",
+    "ai-agent",
+    "quota-monitor"
+  ],
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/RyanBNB/gemini-credit-tracker.git"
+  },
+  "bugs": {
+    "url": "https://github.com/RyanBNB/gemini-credit-tracker/issues"
+  },
+  "homepage": "https://github.com/RyanBNB/gemini-credit-tracker#readme",
+  "dependencies": {
+    "@opencode/plugin": "2.0.25"
+  },
+  "devDependencies": {
+    "@types/node": "^20.0.0",
+    "typescript": "^5.5.0"
+  },
+  "files": [
+    "dist",
+    "gui-experimental.cjs",
+    "README.md",
+    "README.zh-TW.md",
+    "README.zh-CN.md",
+    "AGENT_INSTALL.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}
