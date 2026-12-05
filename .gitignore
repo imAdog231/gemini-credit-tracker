@@ -1,5 +1,9 @@
 node_modules/
 dist/
+.test-build/
+.pack-test/
+*.tgz
+.gemini_api_key
 *.log
 .DS_Store
 Thumbs.db

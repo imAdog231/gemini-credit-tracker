@@ -65,7 +65,7 @@ describe("antigravity adapter", () => {
         logPath,
         configPath: cfgPath,
       })
-      assert.ok(apiEntry)
+      assert.equal(apiEntry?.tokenSource, "actual")
 
       // Auto with fallback -> billed
       const fallbackEntry = recordAntigravityUsage({
@@ -77,7 +77,7 @@ describe("antigravity adapter", () => {
         logPath,
         configPath: cfgPath,
       })
-      assert.ok(fallbackEntry)
+      assert.equal(fallbackEntry?.tokenSource, "actual")
 
       const status = computeBudgetStatus(cfg, new Date(), logPath)
       assert.equal(status.entryCount, 2)

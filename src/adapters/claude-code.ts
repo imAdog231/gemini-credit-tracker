@@ -8,6 +8,8 @@ import {
   formatResetDateShort,
   getConfigPath,
   getUsageLogPath,
+  readUsageEntries,
+  usageKey,
   loadConfig,
   resolveLocale,
 } from "../core/index.js"
@@ -20,6 +22,7 @@ interface ClaudeRawLine {
   message?: {
     id?: string
     model?: string
+    provider?: string
     usage?: {
       input_tokens?: number
       output_tokens?: number
@@ -48,6 +51,7 @@ export function ingestClaudeTranscript(
   filePath: string,
   logPath: string = getUsageLogPath(),
   configPath: string = getConfigPath(),
+  seen = new Set(readUsageEntries(0, logPath).map(usageKey)),
 ): number {
   if (!existsSync(filePath)) return 0
   const cfg = loadConfig(configPath)
@@ -62,14 +66,17 @@ export function ingestClaudeTranscript(
       const usage = rec.message?.usage
       if (!usage) continue
       const model = rec.message?.model ?? "unknown"
-      const provider = model.toLowerCase().includes("gemini") ? "google" : "anthropic"
+      const provider = rec.message?.provider ?? (model.toLowerCase().startsWith("claude-") ? "anthropic" : "unknown")
       const msgId = rec.message?.id ?? rec.uuid
       if (!msgId) continue
+      const sessionId = rec.sessionId ?? filePath.split(/[\\/]/).pop() ?? "unknown"
+      const key = usageKey({ source: "claude-code", sessionId, messageId: msgId })
+      if (seen.has(key)) continue
 
       const entry = appendUsage(
         {
           source: "claude-code",
-          sessionId: rec.sessionId ?? "claude-session",
+          sessionId,
           messageId: msgId,
           model,
           provider,
@@ -82,7 +89,10 @@ export function ingestClaudeTranscript(
         logPath,
         cfg,
       )
-      if (entry) count++
+      if (entry) {
+        seen.add(key)
+        count++
+      }
     } catch {
       // Skip malformed JSONL lines
     }
@@ -91,13 +101,14 @@ export function ingestClaudeTranscript(
 }
 
 export function syncClaudeProjects(
-  projectsDir: string = join(homedir(), ".claude", "projects"),
+  projectsDir: string = join(process.env.CLAUDE_CONFIG_DIR || join(homedir(), ".claude"), "projects"),
   logPath: string = getUsageLogPath(),
   configPath: string = getConfigPath(),
 ): number {
   let total = 0
+  const seen = new Set(readUsageEntries(0, logPath).map(usageKey))
   for (const file of collectJsonlFiles(projectsDir)) {
-    total += ingestClaudeTranscript(file, logPath, configPath)
+    total += ingestClaudeTranscript(file, logPath, configPath, seen)
   }
   return total
 }

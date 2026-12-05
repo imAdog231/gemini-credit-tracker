@@ -24,6 +24,7 @@ describe("platform adapters ingestion", () => {
           message: {
             id: "m1",
             model: "gemini-2.5-pro",
+            provider: "google",
             usage: { input_tokens: 1_000_000, output_tokens: 0 },
           },
         }) + "\n",
@@ -32,7 +33,7 @@ describe("platform adapters ingestion", () => {
       const first = ingestClaudeTranscript(transcript, logPath, cfgPath)
       const second = ingestClaudeTranscript(transcript, logPath, cfgPath)
       assert.equal(first, 1)
-      assert.equal(second, 1) // append happens, readUsageEntries deduplicates
+      assert.equal(second, 0)
 
       const status = computeBudgetStatus(cfg, new Date(), logPath)
       assert.equal(status.entryCount, 1)

@@ -52,6 +52,8 @@ export interface UsageEntry {
   cacheRead: number
   cacheWrite: number
   cost: number
+  costSource?: "reported" | "priced" | "unverified"
+  tokenSource?: "actual" | "estimated"
   _ts: number
 }
 

@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto"
 import { existsSync, readFileSync } from "node:fs"
 import { homedir } from "node:os"
 import { join } from "node:path"
@@ -42,13 +43,7 @@ export function resolveApiKeyFromFile(keyPath: string = getDefaultAntigravityKey
 }
 
 export function isQuotaExceededError(output: string): boolean {
-  const lower = output.toLowerCase()
-  return (
-    lower.includes("429") ||
-    lower.includes("resource_exhausted") ||
-    lower.includes("quota exceeded") ||
-    lower.includes("rate limit")
-  )
+  return /^(?:error(?:[: ]+))?(?:(?:HTTP\s+)?429\b(?=\s|:|$)|RESOURCE_EXHAUSTED\b|quota exceeded\b|rate limit (?:reached|exceeded)\b)/im.test(output.trim())
 }
 
 export function shouldBillToCredit(mode: AntigravityMode, fallbackTriggered: boolean = false): boolean {
@@ -86,18 +81,19 @@ export function recordAntigravityUsage(input: AntigravityRecordInput): UsageEntr
 
   const ts = input.timestamp ?? Date.now()
   const sessionId = input.sessionId ?? `agy-${ts}`
-  const messageId = input.messageId ?? `agy-msg-${ts}-${Math.random().toString(36).slice(2, 8)}`
+  const messageId = input.messageId ?? randomUUID()
 
   return appendUsage(
     {
       source: "antigravity",
       sessionId,
       messageId,
-      model: input.model ?? "gemini-2.5-pro",
+      model: input.model ?? "gemini (unspecified)",
       provider: "google",
       input: inputTokens,
       output: outputTokens,
       cacheRead: input.cacheReadTokens ?? 0,
+      tokenSource: input.inputTokens === undefined || input.outputTokens === undefined ? "estimated" : "actual",
       timestamp: ts,
     },
     logPath,

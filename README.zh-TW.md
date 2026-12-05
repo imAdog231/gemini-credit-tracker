@@ -37,11 +37,11 @@ https://github.com/imAdog231/gemini-credit-tracker
 
 | 功能特色 | 說明 |
 | --- | --- |
-| 🎯 **預設僅計入 Gemini** | 只統計 `google` / `gemini` 用量，避免 OpenAI（ChatGPT 方案）或 Claude 誤佔贈金。 |
+| 🎯 **預設僅計入 Gemini** | 預設只計入 Google 官方 API 的 Gemini 用量，排除第三方及免費模型。 |
 | 📅 **自訂每月重置日（`1`–`31`）** | `init` 預設以安裝當天為重置日，遇到 2 月或 30 天小月會自動對齊該月最後一天。 |
 | 🌐 **三語系自動偵測** | 預設 `locale: "auto"`，依作業系統與終端機環境自動切換繁中、簡中或英文。 |
 | 💱 **選填當地幣別換算** | 預設顯示美元（`$10.00`），可設定 `displayCurrency` 同步顯示台幣（如 `NT$`）。 |
-| 🧩 **三大平台共用帳本** | OpenCode、Claude Code 與 Codex CLI 寫入同一份本機用量紀錄，統一累計額度。 |
+| 🧩 **三大平台共用帳本** | OpenCode、Claude Code、Codex CLI 與 Antigravity 寫入同一份本機用量紀錄，統一累計額度。 |
 | ⚡ **統一查詢指令（`gct`）** | 隨時透過 `gemini-credit` 或 `gct` 查看本期進度條、剩餘天數與模型明細。 |
 
 ---
@@ -53,7 +53,7 @@ https://github.com/imAdog231/gemini-credit-tracker
 | **OpenCode (V2)** | 原生插件（`opencode`、`tui`、`gui-experimental`） | 即時事件累計 + TUI Toast + Desktop 底部狀態列 | ✅ 支援 |
 | **Claude Code** | `Stop` Hook + `statusLine` 指令 | 解析本機 `~/.claude/projects/**/*.jsonl` | ✅ 支援 |
 | **Codex CLI** | `notify` Hook（`codex-notify`） | 解析本機 `~/.codex/sessions/**/*.jsonl` | ✅ 支援 |
-| **Antigravity CLI (`agy`)** | `agy-pro` / `agy-api` / `agy-auto` 範本 | Pro 優先＋API Key 自動備援（僅記錄贈金消耗；無法取得精確 Token 時採字元數估算） | ✅ 支援 |
+| **Antigravity CLI (`agy`)** | `agy-pro` / `agy-api` / `agy-auto` 範本 | 非互動提示詞支援 Pro 優先與配額備援；僅在 API／備援模式成功時記帳 | ✅ 支援 |
 | **Antigravity Desktop** | 共用 `gemini-credit` / `gct` 指令 | 透過 CLI 查詢統一帳本（桌面版無原生計費切換 Hook） | 🟡 CLI |
 
 ---

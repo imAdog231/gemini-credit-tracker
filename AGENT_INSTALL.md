@@ -2,6 +2,11 @@
 
 This document is designed for AI coding agents (OpenCode, Claude Code, Codex CLI) to automatically install, build, and configure `gemini-credit-tracker` for the user's environment.
 
+## Prerequisites
+- Git, Node.js 22.19 or later, and npm on `PATH`. Verify with `git --version`, `node --version`, and `npm --version`.
+- After linking, verify `gemini-credit --help` in the shell that will run hooks. If the npm global bin directory is not on that shell's `PATH`, use the absolute paths to Node and `dist/cli/index.js` in the hook.
+- Quote paths containing spaces. In Bash/Zsh use `node "$HOME/path with spaces/dist/cli/index.js" --help`; in PowerShell use `& node "$env:USERPROFILE/path with spaces/dist/cli/index.js" --help`.
+
 ## Step 1: Detect Environment
 1. **Detect OS**:
    - Windows: use `%USERPROFILE%\.config\...` (or `$env:USERPROFILE\.config\...` in PowerShell).
@@ -34,12 +39,14 @@ Run:
 ```bash
 gemini-credit init
 ```
-This creates `~/.config/gemini-credit-tracker/config.json` with:
+If the file exists, `init` keeps it unchanged. Report its current reset day instead of saying it was set to today. Only run `init --force` with explicit permission to reset all settings.
+
+On first run this creates `~/.config/gemini-credit-tracker/config.json` with:
 - `monthlyBudgetUsd`: `10.0`
 - `warnAt`: `0.8`
 - `locale`: `"auto"` (auto-detects `zh-TW`, `zh-CN`, or `en`)
 - `resetDay`: **today's day of month** (`1`–`31`)
-- `filter.mode`: `"gemini"` (counts only `provider: "google"` or models containing `gemini`)
+- `filter.mode`: `"gemini"` (counts only official `google` provider entries whose model contains `gemini`; free model suffixes are excluded)
 
 > **Important**: Google AI Pro's $10 monthly Gemini API credit resets on the monthly anniversary of the date the user first claimed the credit—**not** on the 1st of every month.
 
@@ -59,7 +66,7 @@ Add the local install path to `"plugins"`:
 (If `<install-dir>` is `~/.config/opencode/local-plugins/gemini-credit-tracker`, you may use `"./local-plugins/gemini-credit-tracker"`.)
 
 ### B. Claude Code
-Edit `~/.claude/settings.json` (merge without overwriting existing hooks or settings):
+Edit `~/.claude/settings.json` (merge without overwriting existing hooks or settings). Append the Stop entry once. If `statusLine` already exists, keep it or, with consent, wrap it in a local command that tees the original stdin in memory to both commands, prints both outputs, and preserves the original exit status. Do not replace a custom status line with the sample below.
 ```json
 {
   "hooks": {
@@ -83,7 +90,7 @@ Edit `~/.claude/settings.json` (merge without overwriting existing hooks or sett
 ```
 
 ### C. Codex CLI
-Edit `~/.codex/config.toml` (append or merge without overwriting existing settings):
+Edit `~/.codex/config.toml` (merge without overwriting existing settings). If `notify` already exists, leave it in place or, with consent, point it to a wrapper that forwards the original JSON argument to both commands and preserves the original exit status. Do not add a second TOML key or concatenate two argv arrays.
 ```toml
 notify = ["gemini-credit", "hook", "codex-notify"]
 ```
@@ -99,8 +106,10 @@ Do **not** overwrite existing `$PROFILE` / shell rc files—only append a source
   source "<install-dir>/src/adapters/antigravity/templates/antigravity.sh"
   ```
 - Remind the user to place their Gemini API Key inside `~/.gemini/antigravity-cli/.gemini_api_key` (Windows: `%USERPROFILE%\.gemini\antigravity-cli\.gemini_api_key`).
-- `agy-pro` uses the AI Pro subscription and is **not** counted against the $10 API credit; `agy-api` and `agy-auto` fallback automatically record credit usage.
-  *(Note: When exact token counts are unavailable from Antigravity CLI, character-based estimation is used.)*
+- See the [Antigravity CLI reference](https://antigravity.google/docs/cli/reference/) for session flags and the [headless output reference](https://antigravity.google/docs/cli/headless/) for usage fields.
+- `agy-pro` uses account authentication without writing to the credit ledger. Use an `agy` release that supports session-only `--settings` (check `agy --help`); the wrappers manage `modelProvider` and `useG1Credits` there and never edit persistent preferences. Keep the key file readable only by the user. Do not read or print its contents during installation.
+- Use `agy-api -p "Summarize this project"` for a direct API request or `agy-auto -p "Summarize this project"` to try Pro first. Automatic paid fallback applies only to a single headless prompt after a recognized quota error. Interactive `agy-auto` remains in Pro mode. The wrappers don't accept a competing `--settings`, streaming input, or streaming output.
+- Successful API runs use Antigravity's JSON usage totals when available (`tokenSource: "actual"`); otherwise only character counts are used (`"estimated"`). Prices are local estimates unless reported by a source. When the CLI does not report a model, pass its Gemini model with `--model` for more meaningful pricing; otherwise the ledger uses an unverified default rate. Failed runs are not recorded. The tracker does not save prompts or responses.
 
 ## Step 5: Verify & Notify User
 1. Run `gemini-credit status` to confirm config parsing and output work cleanly.

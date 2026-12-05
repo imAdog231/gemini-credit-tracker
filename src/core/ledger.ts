@@ -2,7 +2,7 @@ import { appendFileSync, existsSync, mkdirSync, readFileSync } from "node:fs"
 import { dirname } from "node:path"
 import { getConfigPath, getUsageLogPath, loadConfig } from "./config.js"
 import { getCycleStart, getDaysRemaining, getNextCycleReset } from "./cycle.js"
-import { calculateCostUsd, matchesFilter } from "./pricing.js"
+import { BUILTIN_PRICING, calculateCostUsd, findPricing, isFreeModel, matchesFilter } from "./pricing.js"
 import type { BudgetStatus, PlatformSource, TrackerConfig, UsageEntry } from "./types.js"
 
 export interface RecordUsageInput {
@@ -18,6 +18,7 @@ export interface RecordUsageInput {
   cacheWrite?: number
   cost?: number
   timestamp?: number
+  tokenSource?: UsageEntry["tokenSource"]
 }
 
 export function appendUsage(
@@ -34,7 +35,7 @@ export function appendUsage(
     return null
   }
 
-  const cost = input.cost !== undefined
+  const cost = isFreeModel(input.model) ? 0 : input.cost !== undefined
     ? input.cost
     : calculateCostUsd(
         input.model,
@@ -59,6 +60,10 @@ export function appendUsage(
     cacheRead,
     cacheWrite,
     cost,
+    costSource: isFreeModel(input.model) || input.cost !== undefined ? "reported"
+      : ["google", "anthropic", "openai"].includes(input.provider.toLowerCase()) &&
+        findPricing(input.model, config.customPricing) !== BUILTIN_PRICING._default ? "priced" : "unverified",
+    tokenSource: input.tokenSource ?? "actual",
     _ts: input.timestamp ?? Date.now(),
   }
 
@@ -66,6 +71,10 @@ export function appendUsage(
   if (!existsSync(dir)) mkdirSync(dir, { recursive: true })
   appendFileSync(logPath, JSON.stringify(entry) + "\n", "utf-8")
   return entry
+}
+
+export function usageKey(entry: Pick<UsageEntry, "source" | "sessionId" | "messageId">): string {
+  return JSON.stringify([entry.source, entry.sessionId, entry.messageId])
 }
 
 export function readUsageEntries(
@@ -83,8 +92,17 @@ export function readUsageEntries(
     try {
       const parsed = JSON.parse(trimmed) as UsageEntry
       if (parsed.type !== "usage" || typeof parsed._ts !== "number") continue
-      if (parsed._ts < sinceMs) continue
-      const dedupKey = `${parsed.source}:${parsed.sessionId}:${parsed.messageId}`
+      if (parsed._ts < sinceMs || typeof parsed.model !== "string" || typeof parsed.provider !== "string") continue
+      if (isFreeModel(parsed.model)) {
+        parsed.cost = 0
+        parsed.costSource = "reported"
+      }
+      // Older Claude imports inferred Google from the model name alone.
+      if (parsed.source === "claude-code" && parsed.provider === "google" && !parsed.costSource) {
+        parsed.provider = "unknown"
+        parsed.costSource = "unverified"
+      }
+      const dedupKey = usageKey(parsed)
       if (seenIds.has(dedupKey)) continue
       seenIds.add(dedupKey)
       entries.push(parsed)
@@ -104,7 +122,7 @@ export function computeBudgetStatus(
   const nextReset = getNextCycleReset(now, config.resetDay, config.resetHour)
   const daysRemaining = getDaysRemaining(now, nextReset)
   const entries = readUsageEntries(cycleStart, logPath)
-    .filter((e) => matchesFilter(e.model, e.provider, config.filter))
+    .filter((e) => e._ts < nextReset && matchesFilter(e.model, e.provider, config.filter))
 
   const spentUsd = entries.reduce((sum, e) => sum + (e.cost || 0), 0)
   const limitUsd = config.monthlyBudgetUsd

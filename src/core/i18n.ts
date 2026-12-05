@@ -94,10 +94,10 @@ Usage:
 
 Commands:
   status        Show current billing cycle credit status (default)
-  init          Initialize config.json with today's day as resetDay
+  init          Initialize missing config; --force resets settings
   models        Show usage breakdown by model and platform
   config        View or update config (get / set)
-  hook <type>   Run adapter hook (claude-stop | claude-statusline | codex-notify | agy-record)
+  hook <type>   Run adapter hook (claude-stop | claude-statusline | codex-notify | agy-run | agy-record)
   help          Show this help message
 
 Examples:
@@ -139,10 +139,10 @@ Examples:
 
 指令：
   status        顯示目前計費週期額度狀態（預設）
-  init          以今日日期初始化設定檔（resetDay）
+  init          初始化缺少的設定檔；--force 重設
   models        顯示依模型與平台分類的用量明細
   config        檢視或修改設定（get / set）
-  hook <類型>   執行平台 Hook（claude-stop | claude-statusline | codex-notify | agy-record）
+  hook <類型>   執行平台 Hook（claude-stop | claude-statusline | codex-notify | agy-run | agy-record）
   help          顯示此說明
 
 常用範例：
@@ -184,10 +184,10 @@ Examples:
 
 命令：
   status        显示当前计费周期额度状态（默认）
-  init          以今日日期初始化配置文件（resetDay）
+  init          初始化缺少的配置文件；--force 重置
   models        显示按模型与平台分类的用量明细
   config        查看或修改配置（get / set）
-  hook <类型>   运行平台 Hook（claude-stop | claude-statusline | codex-notify | agy-record）
+  hook <类型>   运行平台 Hook（claude-stop | claude-statusline | codex-notify | agy-run | agy-record）
   help          显示此帮助信息
 
 常用示例：

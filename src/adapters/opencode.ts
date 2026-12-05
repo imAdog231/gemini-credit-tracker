@@ -10,8 +10,24 @@ import {
   getUsageLogPath,
   loadConfig,
   resolveLocale,
+  type TrackerConfig,
+  type BudgetStatus,
 } from "../core/index.js"
 import { TrackerRpc } from "./opencode-rpc.js"
+
+export function desktopStatus(cfg: TrackerConfig, status: BudgetStatus) {
+  const { cycleStart, entryCount, ...numbers } = status
+  const locale = resolveLocale(cfg.locale)
+  const msg = getMessages(locale)
+  const money = (value: number) => formatMoney(value, cfg.displayCurrency, locale)
+  const display = `${money(status.spentUsd)} / ${money(status.limitUsd)}`
+  return {
+    ...numbers,
+    label: cfg.filter.mode === "all" ? msg.cycleBudgetAllLabel : msg.cycleBudgetLabel,
+    display,
+    detail: `${display} · ${msg.remaining}: ${money(status.remainingUsd)} · ${msg.resetSchedule(cfg.resetDay, cfg.resetHour, formatResetDateShort(status.nextReset), status.daysRemaining)}`,
+  }
+}
 
 type ServerEvent = ReturnType<Plugin.Context["event"]["subscribe"]> extends AsyncIterable<infer Event> ? Event : never
 type StepStarted = Extract<ServerEvent, { type: "session.step.started" }>["data"]
@@ -23,24 +39,10 @@ export const GeminiCreditPlugin = Plugin.define({
     const steps = new Map<string, Pick<StepStarted, "agent" | "model">>()
     const seen = new Set<string>()
 
-    const getStatus = () => {
-      const cfg = loadConfig(getConfigPath())
-      return computeBudgetStatus(cfg, new Date(), getUsageLogPath())
-    }
-
     const registration = await ctx.rpc.register(TrackerRpc, {
       status: async () => {
-        const s = getStatus()
-        return {
-          spentUsd: s.spentUsd,
-          limitUsd: s.limitUsd,
-          remainingUsd: s.remainingUsd,
-          percentage: s.percentage,
-          warning: s.warning,
-          exceeded: s.exceeded,
-          nextReset: s.nextReset,
-          daysRemaining: s.daysRemaining,
-        }
+        const cfg = loadConfig()
+        return desktopStatus(cfg, computeBudgetStatus(cfg))
       },
     })
 
@@ -97,16 +99,7 @@ export const GeminiCreditPlugin = Plugin.define({
       }
 
       const status = computeBudgetStatus(cfg, new Date(), getUsageLogPath())
-      await registration.events.emit("budget", {
-        spentUsd: status.spentUsd,
-        limitUsd: status.limitUsd,
-        remainingUsd: status.remainingUsd,
-        percentage: status.percentage,
-        warning: status.warning,
-        exceeded: status.exceeded,
-        nextReset: status.nextReset,
-        daysRemaining: status.daysRemaining,
-      })
+      await registration.events.emit("budget", desktopStatus(cfg, status))
 
       if (!cfg.toast.enabled) return
       const locale = resolveLocale(cfg.locale)
@@ -130,6 +123,7 @@ export const GeminiCreditPlugin = Plugin.define({
       if (event.location?.directory !== ctx.location.directory) return
       switch (event.type) {
         case "session.step.started":
+          if (steps.size >= 10_000) steps.delete(steps.keys().next().value!)
           steps.set(event.data.assistantMessageID, event.data)
           return
         case "session.step.ended":
@@ -139,7 +133,7 @@ export const GeminiCreditPlugin = Plugin.define({
           const step = await stepInfo(data.sessionID, data.assistantMessageID)
           await recordAndNotify(
             data.sessionID,
-            data.assistantMessageID,
+            event.id,
             step?.model.id ?? "unknown",
             step?.model.providerID ?? "unknown",
             data.tokens.input,

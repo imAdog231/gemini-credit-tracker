@@ -12,8 +12,8 @@ describe("model filter and pricing", () => {
 
   it("matches only Google/Gemini in gemini mode", () => {
     assert.equal(matchesFilter("gemini-2.5-pro", "google", geminiFilter), true)
-    assert.equal(matchesFilter("gemini-3.1-pro-preview", "google-vertex", geminiFilter), true)
-    assert.equal(matchesFilter("gemini-2.5-flash", "openrouter", geminiFilter), true)
+    assert.equal(matchesFilter("gemini-3.1-pro-preview", "google-vertex", geminiFilter), false)
+    assert.equal(matchesFilter("gemini-2.5-flash", "openrouter", geminiFilter), false)
     assert.equal(matchesFilter("gpt-5.3-codex", "openai", geminiFilter), false)
     assert.equal(matchesFilter("claude-sonnet-4.6", "anthropic", geminiFilter), false)
   })

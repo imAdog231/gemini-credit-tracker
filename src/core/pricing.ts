@@ -67,6 +67,7 @@ export function calculateCostUsd(
   cacheWrite: number = 0,
   customPricing: Record<string, ModelPricing> = {},
 ): number {
+  if (isFreeModel(model)) return 0
   const pricing = findPricing(model, customPricing)
   const isAnthropic = provider.toLowerCase().includes("anthropic") || model.toLowerCase().startsWith("claude-")
   const isGoogle = provider.toLowerCase().includes("google") || model.toLowerCase().includes("gemini")
@@ -85,6 +86,10 @@ export function calculateCostUsd(
   )
 }
 
+export function isFreeModel(model: string): boolean {
+  return /:free$/i.test(model.trim())
+}
+
 export function matchesFilter(
   model: string,
   provider: string,
@@ -96,10 +101,8 @@ export function matchesFilter(
 
   const providerMatched = filter.providers.some((target) => {
     const t = target.toLowerCase().trim()
-    return t.length > 0 && p.includes(t)
+    return t.length > 0 && p === t
   })
-  const modelMatched = filter.modelPattern.trim().length > 0
+  return providerMatched && !isFreeModel(m)
     && m.includes(filter.modelPattern.toLowerCase().trim())
-
-  return providerMatched || modelMatched
 }

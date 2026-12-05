@@ -17,8 +17,11 @@ const TrackerRpc = {
           exceeded: { type: "boolean" },
           nextReset: { type: "number" },
           daysRemaining: { type: "number" },
+          label: { type: "string" },
+          display: { type: "string" },
+          detail: { type: "string" },
         },
-        required: ["spentUsd", "limitUsd", "remainingUsd", "percentage", "warning", "exceeded", "nextReset", "daysRemaining"],
+        required: ["spentUsd", "limitUsd", "remainingUsd", "percentage", "warning", "exceeded", "nextReset", "daysRemaining", "label", "display", "detail"],
         additionalProperties: false,
       },
     },
@@ -36,23 +39,15 @@ const TrackerRpc = {
           exceeded: { type: "boolean" },
           nextReset: { type: "number" },
           daysRemaining: { type: "number" },
+          label: { type: "string" },
+          display: { type: "string" },
+          detail: { type: "string" },
         },
-        required: ["spentUsd", "limitUsd", "remainingUsd", "percentage", "warning", "exceeded", "nextReset", "daysRemaining"],
+        required: ["spentUsd", "limitUsd", "remainingUsd", "percentage", "warning", "exceeded", "nextReset", "daysRemaining", "label", "display", "detail"],
         additionalProperties: false,
       },
     },
   },
-}
-
-function formatUsd(cost) {
-  if (cost < 0.01 && cost > 0) return `$${cost.toFixed(3)}`
-  return `$${cost.toFixed(2)}`
-}
-
-function formatReset(ts) {
-  if (!ts) return "-"
-  const d = new Date(ts)
-  return `${d.getMonth() + 1}/${d.getDate()} ${String(d.getHours()).padStart(2, "0")}:00`
 }
 
 exports.default = Plugin.define({
@@ -130,8 +125,8 @@ exports.default = Plugin.define({
           const pct = Math.round(s.percentage * 100)
           ctx.toast.show({
             variant: s.exceeded ? "error" : s.warning ? "warning" : "info",
-            title: `Gemini Credit (${pct}%)`,
-            message: `${formatUsd(s.spentUsd)} / ${formatUsd(s.limitUsd)} · Remaining ${formatUsd(s.remainingUsd)} · Reset ${formatReset(s.nextReset)}`,
+            title: `${s.label} (${pct}%)`,
+            message: s.detail,
           })
         })
 
@@ -153,7 +148,7 @@ exports.default = Plugin.define({
             dot.style.backgroundColor = "#22c55e"
             btn.style.color = "var(--text-weak,#9ca3af)"
           }
-          text.textContent = `Gemini ${formatUsd(s.spentUsd)} / ${formatUsd(s.limitUsd)} · ${pct}% · Reset ${formatReset(s.nextReset)}`
+          text.textContent = `${s.label} · ${s.display} · ${pct}%`
         })
 
         return bar

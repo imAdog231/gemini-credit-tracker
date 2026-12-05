@@ -37,11 +37,11 @@ https://github.com/imAdog231/gemini-credit-tracker for my environment.
 
 | Feature | Description |
 | --- | --- |
-| 🎯 **Gemini-Only Filtering** | Tracks `google` / `gemini` usage by default so OpenAI or Claude plans never consume your Gemini budget. |
+| 🎯 **Gemini-Only Filtering** | Counts Gemini models on the official Google API by default; third-party and free usage is excluded. |
 | 📅 **Custom Reset Day (`1`–`31`)** | Defaults `resetDay` to your install date and automatically clamps days `29`–`31` on shorter months (e.g., Feb 28/29). |
 | 🌐 **Trilingual Auto-Detect** | Auto-detects OS/terminal locale (`en`, `zh-TW`, `zh-CN`) or accepts manual override. |
 | 💱 **Optional Local Currency** | Displays USD (`$10.00`) by default, with optional `displayCurrency` conversion (e.g., `TWD`, `CNY`, `JPY`). |
-| 🧩 **Multi-Platform Adapters** | Shares one unified ledger and config across OpenCode, Claude Code, and Codex CLI. |
+| 🧩 **Multi-Platform Adapters** | Shares one unified ledger and config across OpenCode, Claude Code, Codex CLI, and Antigravity. |
 | ⚡ **Unified CLI (`gct`)** | Check remaining days, progress bar, and per-model/per-platform stats via `gemini-credit` or `gct`. |
 
 ---
@@ -53,7 +53,7 @@ https://github.com/imAdog231/gemini-credit-tracker for my environment.
 | **OpenCode (V2)** | Native plugin (`opencode`, `tui`, `gui-experimental`) | Real-time events + TUI Toast + Desktop bottom bar | ✅ Ready |
 | **Claude Code** | `Stop` hook + `statusLine` command | Parses `~/.claude/projects/**/*.jsonl` | ✅ Ready |
 | **Codex CLI** | `notify` hook (`codex-notify`) | Parses `~/.codex/sessions/**/*.jsonl` | ✅ Ready |
-| **Antigravity CLI (`agy`)** | `agy-pro` / `agy-api` / `agy-auto` templates | Pro-first + API Key fallback (bills credit only on fallback/API; uses char estimation when tokens unavailable) | ✅ Ready |
+| **Antigravity CLI (`agy`)** | `agy-pro` / `agy-api` / `agy-auto` templates | Pro-first quota fallback for headless prompts; only successful API/fallback runs are recorded | ✅ Ready |
 | **Antigravity Desktop** | Shared `gemini-credit` / `gct` CLI | Monitors unified ledger via CLI (no native billing-switch hook in Desktop app) | 🟡 CLI |
 
 ---
